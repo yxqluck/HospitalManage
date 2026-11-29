@@ -661,9 +661,8 @@ export const getDoctorDetail = (docId: number): DoctorDetailVO => {
 }
 
 export const createDoctor = (data: DoctorVO) => {
-  const docId = Number(data.docId)
-  if (!docId) throw new Error('请输入医生编号')
-  if (doctors.some((item) => item.docId === docId)) throw new Error('医生编号已存在')
+  // 医生编号由系统自增生成
+  const docId = nextId(doctors, (item) => item.docId)
   if (!data.docName) throw new Error('请输入医生姓名')
   if (!data.dept) throw new Error('请选择所属科室')
   if (!data.title) throw new Error('请选择职称')

@@ -34,10 +34,9 @@ public class HospitalPatientController {
         return Result.success(hospitalPatientService.getById(patientId));
     }
 
-    //todo patient阶段不写此路由接口
     @GetMapping("/detail")
     public Result<HospitalPatientDetailVO> getDetailById(@RequestParam("id") Long patientId){
-        return null;
+        return Result.success(hospitalPatientService.getDetailById(patientId));
     }
 
     @PostMapping("/create")

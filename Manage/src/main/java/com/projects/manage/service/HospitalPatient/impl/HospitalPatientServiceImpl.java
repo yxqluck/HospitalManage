@@ -2,8 +2,11 @@ package com.projects.manage.service.HospitalPatient.impl;
 
 import com.projects.manage.DTO.HospitalPatientPageReq;
 import com.projects.manage.common.PageResult;
+import com.projects.manage.controller.HospitalPatient.VO.HospitalPatientDetailVO;
 import com.projects.manage.controller.HospitalPatient.VO.HospitalPatientVO;
 import com.projects.manage.mapper.HospitalPatientMapper;
+import com.projects.manage.mapper.HospitalRecordInhMapper;
+import com.projects.manage.mapper.HospitalRecordTreatMapper;
 import com.projects.manage.service.HospitalPatient.HospitalPatientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,6 +18,12 @@ import java.util.List;
 public class HospitalPatientServiceImpl implements HospitalPatientService {
     @Autowired
     HospitalPatientMapper hospitalPatientMapper;
+
+    @Autowired
+    HospitalRecordInhMapper hospitalRecordInhMapper;
+
+    @Autowired
+    HospitalRecordTreatMapper hospitalRecordTreatMapper;
 
     @Override
     public PageResult<HospitalPatientVO> getPatientPage(HospitalPatientPageReq req) {
@@ -68,6 +77,18 @@ public class HospitalPatientServiceImpl implements HospitalPatientService {
     @Override
     public HospitalPatientVO getById(Long patientId) {
         return hospitalPatientMapper.getById(patientId);
+    }
+
+    @Override
+    public HospitalPatientDetailVO getDetailById(Long patientId) {
+        final HospitalPatientVO patientVO = hospitalPatientMapper.getById(patientId);
+        if (patientVO == null)
+            return null;
+        HospitalPatientDetailVO detailVO = new HospitalPatientDetailVO();
+        detailVO.setPatient(patientVO);
+        detailVO.setRecords(hospitalRecordInhMapper.getRecordsByPatient(patientId));
+        detailVO.setTreats(hospitalRecordTreatMapper.getTreatsByPatient(patientId));
+        return detailVO;
     }
 
     @Override

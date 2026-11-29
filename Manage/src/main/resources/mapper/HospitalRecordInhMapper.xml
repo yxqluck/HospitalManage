@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.projects.manage.mapper.HospitalRecordInhMapper">
+    <!-- 住院记录基础字段 + 由病人、病房、床位派生的字段 -->
+    <sql id="baseColumns">
+        r.inh_id, r.room_id, r.bed_id, r.patient_id,
+        DATE_FORMAT(r.record_date, '%Y-%m-%d %H:%i:%s') as record_date,
+        DATE_FORMAT(r.in_time, '%Y-%m-%d %H:%i:%s') as in_time,
+        DATE_FORMAT(r.out_time, '%Y-%m-%d %H:%i:%s') as out_time,
+        p.patient_name, p.gender, hr.dept, hr.location, hb.bed_no,
+        GREATEST(1, TIMESTAMPDIFF(DAY, DATE(r.in_time), DATE(COALESCE(r.out_time, NOW()))) + 1) as days,
+        ROUND(GREATEST(1, TIMESTAMPDIFF(DAY, DATE(r.in_time), DATE(COALESCE(r.out_time, NOW()))) + 1) * COALESCE(hr.fee, 0), 2) as fee,
+        (select d.doc_name from hospital_record_treat t
+            left join hospital_doctor d on d.doc_id = t.doc_id
+            where t.patient_id = r.patient_id
+              and t.treat_time &gt;= r.in_time
+              and (r.out_time is null or t.treat_time &lt;= r.out_time)
+            order by t.treat_time desc, t.treat_id desc
+            limit 1) as doc_name
+    </sql>
+
+    <sql id="baseFrom">
+        from hospital_record_inh r
+        left join hospital_patient p on p.patient_id = r.patient_id
+        left join hospital_room hr on hr.room_id = r.room_id
+        left join hospital_bed hb on hb.bed_id = r.bed_id
+    </sql>
+
+    <sql id="pageWhere">
+        <where>
+            <if test="req.patientId != null">
+                and r.patient_id = #{req.patientId}
+            </if>
+            <if test="req.patientName != null and req.patientName != ''">
+                and p.patient_name like CONCAT('%',#{req.patientName},'%')
+            </if>
+            <if test="req.dept != null and req.dept != ''">
+                and hr.dept = #{req.dept}
+            </if>
+            <if test="req.roomId != null">
+                and r.room_id = #{req.roomId}
+            </if>
+            <if test="req.bedId != null">
+                and r.bed_id = #{req.bedId}
+            </if>
+            <if test="req.status == 'in'">
+                and r.out_time is null
+            </if>
+            <if test="req.status == 'out'">
+                and r.out_time is not null
+            </if>
+            <if test="req.beginTime != null and req.beginTime != ''">
+                and r.in_time &gt;= #{req.beginTime}
+            </if>
+            <if test="req.endTime != null and req.endTime != ''">
+                and r.in_time &lt; DATE_ADD(#{req.endTime}, INTERVAL 1 DAY)
+            </if>
+        </where>
+    </sql>
+
+    <select id="getRecordPage" resultType="com.projects.manage.controller.HospitalRecordInh.VO.HospitalRecordInhVO">
+        select <include refid="baseColumns"/>
+        <include refid="baseFrom"/>
+        <include refid="pageWhere"/>
+        order by r.in_time desc, r.inh_id desc
+        limit #{offset}, #{pageSize}
+    </select>
+
+    <select id="countPage" resultType="Long">
+        select count(*)
+        <include refid="baseFrom"/>
+        <include refid="pageWhere"/>
+    </select>
+
+    <select id="getById" resultType="com.projects.manage.controller.HospitalRecordInh.VO.HospitalRecordInhVO">
+        select <include refid="baseColumns"/>
+        <include refid="baseFrom"/>
+        where r.inh_id = #{inhId}
+    </select>
+
+    <select id="getInHospitalList" resultType="com.projects.manage.controller.HospitalRecordInh.VO.HospitalRecordInhVO">
+        select <include refid="baseColumns"/>
+        <include refid="baseFrom"/>
+        where r.out_time is null
+        order by r.in_time desc, r.inh_id desc
+    </select>
+
+    <select id="getLedger" resultType="com.projects.manage.controller.HospitalRecordInh.VO.HospitalRecordInhVO">
+        select <include refid="baseColumns"/>
+        <include refid="baseFrom"/>
+        <include refid="pageWhere"/>
+        order by r.in_time desc, r.inh_id desc
+    </select>
+
+    <select id="getInHospitalByPatient" resultType="com.projects.manage.controller.HospitalRecordInh.VO.HospitalRecordInhVO">
+        select <include refid="baseColumns"/>
+        <include refid="baseFrom"/>
+        where r.patient_id = #{patientId} and r.out_time is null
+        limit 1
+    </select>
+
+    <select id="getRecordsByPatient" resultType="com.projects.manage.controller.HospitalRecordInh.VO.HospitalRecordInhVO">
+        select <include refid="baseColumns"/>
+        <include refid="baseFrom"/>
+        where r.patient_id = #{patientId}
+        order by r.in_time desc, r.inh_id desc
+    </select>
+</mapper>

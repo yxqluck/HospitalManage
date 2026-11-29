@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.projects.manage.mapper.HospitalRecordTreatMapper">
+    <!-- 治疗记录基础字段 + 由病人、医生派生的字段 -->
+    <sql id="baseColumns">
+        t.treat_id, t.patient_id, t.doc_id,
+        DATE_FORMAT(t.treat_time, '%Y-%m-%d %H:%i:%s') as treat_time,
+        t.diagnosis, t.plan,
+        p.patient_name, p.gender, d.doc_name, d.dept
+    </sql>
+
+    <sql id="baseFrom">
+        from hospital_record_treat t
+        left join hospital_patient p on p.patient_id = t.patient_id
+        left join hospital_doctor d on d.doc_id = t.doc_id
+    </sql>
+
+    <sql id="pageWhere">
+        <where>
+            <if test="req.keyword != null and req.keyword != ''">
+                and (t.patient_id like CONCAT('%',#{req.keyword},'%')
+                     or p.patient_name like CONCAT('%',#{req.keyword},'%')
+                     or t.diagnosis like CONCAT('%',#{req.keyword},'%'))
+            </if>
+            <if test="req.docId != null">
+                and t.doc_id = #{req.docId}
+            </if>
+            <if test="req.beginTime != null and req.beginTime != ''">
+                and t.treat_time &gt;= #{req.beginTime}
+            </if>
+            <if test="req.endTime != null and req.endTime != ''">
+                and t.treat_time &lt; DATE_ADD(#{req.endTime}, INTERVAL 1 DAY)
+            </if>
+        </where>
+    </sql>
+
+    <select id="getTreatPage" resultType="com.projects.manage.controller.HospitalRecordTreat.VO.HospitalRecordTreatVO">
+        select <include refid="baseColumns"/>
+        <include refid="baseFrom"/>
+        <include refid="pageWhere"/>
+        order by t.treat_time desc, t.treat_id desc
+        limit #{offset}, #{pageSize}
+    </select>
+
+    <select id="countPage" resultType="Long">
+        select count(*)
+        <include refid="baseFrom"/>
+        <include refid="pageWhere"/>
+    </select>
+
+    <select id="getById" resultType="com.projects.manage.controller.HospitalRecordTreat.VO.HospitalRecordTreatVO">
+        select <include refid="baseColumns"/>
+        <include refid="baseFrom"/>
+        where t.treat_id = #{treatId}
+    </select>
+
+    <select id="getTreatsByPatient" resultType="com.projects.manage.controller.HospitalRecordTreat.VO.HospitalRecordTreatVO">
+        select <include refid="baseColumns"/>
+        <include refid="baseFrom"/>
+        where t.patient_id = #{patientId}
+        order by t.treat_time desc, t.treat_id desc
+    </select>
+
+    <select id="getTreatsByDoctor" resultType="com.projects.manage.controller.HospitalRecordTreat.VO.HospitalRecordTreatVO">
+        select <include refid="baseColumns"/>
+        <include refid="baseFrom"/>
+        where t.doc_id = #{docId}
+        order by t.treat_time desc, t.treat_id desc
+    </select>
+
+    <select id="getTreatsByAdmission" resultType="com.projects.manage.controller.HospitalRecordTreat.VO.HospitalRecordTreatVO">
+        select <include refid="baseColumns"/>
+        <include refid="baseFrom"/>
+        where t.patient_id = #{patientId} and t.treat_time &gt;= #{inTime}
+        <if test="outTime != null">
+            and t.treat_time &lt;= #{outTime}
+        </if>
+        order by t.treat_time asc, t.treat_id asc
+    </select>
+</mapper>

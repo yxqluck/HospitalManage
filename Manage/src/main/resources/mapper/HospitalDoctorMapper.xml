@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.projects.manage.mapper.HospitalDoctorMapper">
+    <sql id="baseColumns">
+        doc_id, doc_name, gender, title, phone, dept, status
+    </sql>
+
+    <select id="getDoctorPage" resultType="com.projects.manage.controller.HospitalDoctor.VO.HospitalDoctorVO">
+        select <include refid="baseColumns"/>
+        from hospital_doctor
+        <where>
+            <if test="req.docId != null">
+                and doc_id = #{req.docId}
+            </if>
+            <if test="req.docName != null and req.docName != ''">
+                and doc_name like CONCAT('%',#{req.docName},'%')
+            </if>
+            <if test="req.dept != null and req.dept != ''">
+                and dept = #{req.dept}
+            </if>
+            <if test="req.title != null and req.title != ''">
+                and title = #{req.title}
+            </if>
+            <if test="req.status != null">
+                and status = #{req.status}
+            </if>
+            and deleted = 0
+        </where>
+        order by doc_id
+        limit #{offset}, #{pageSize}
+    </select>
+
+    <select id="countPage" resultType="Long">
+        select count(*)
+        from hospital_doctor
+        <where>
+            <if test="req.docId != null">
+                and doc_id = #{req.docId}
+            </if>
+            <if test="req.docName != null and req.docName != ''">
+                and doc_name like CONCAT('%',#{req.docName},'%')
+            </if>
+            <if test="req.dept != null and req.dept != ''">
+                and dept = #{req.dept}
+            </if>
+            <if test="req.title != null and req.title != ''">
+                and title = #{req.title}
+            </if>
+            <if test="req.status != null">
+                and status = #{req.status}
+            </if>
+            and deleted = 0
+        </where>
+    </select>
+
+    <select id="getDoctorList" resultType="com.projects.manage.controller.HospitalDoctor.VO.HospitalDoctorVO">
+        select <include refid="baseColumns"/>
+        from hospital_doctor
+        <where>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            and deleted = 0
+        </where>
+        order by doc_id
+    </select>
+
+    <select id="getById" resultType="com.projects.manage.controller.HospitalDoctor.VO.HospitalDoctorVO">
+        select <include refid="baseColumns"/>
+        from hospital_doctor
+        where doc_id = #{docId} and deleted = 0
+    </select>
+
+    <select id="getDoctorPatients" resultType="com.projects.manage.controller.HospitalDoctor.VO.HospitalDoctorPatientVO">
+        select t.patient_id, p.patient_name, p.gender,
+               COUNT(*) as treat_count,
+               DATE_FORMAT(MAX(t.treat_time), '%Y-%m-%d %H:%i:%s') as last_treat_time
+        from hospital_record_treat t
+        left join hospital_patient p on p.patient_id = t.patient_id
+        where t.doc_id = #{docId}
+        group by t.patient_id, p.patient_name, p.gender
+        order by MAX(t.treat_time) desc
+    </select>
+</mapper>
