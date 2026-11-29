@@ -7,13 +7,13 @@
       :rules="formRules"
       label-width="96px"
     >
-      <el-form-item label="病案号" prop="patientId">
+      <el-form-item v-if="formType === 'update'" label="病案号" prop="patientId">
         <el-input-number
           v-model="formData.patientId"
           :min="1"
           :controls="false"
-          :disabled="formType === 'update'"
-          placeholder="请输入唯一的病案号"
+          disabled
+          placeholder="系统自动生成"
           class="!w-full"
         />
       </el-form-item>
@@ -109,7 +109,6 @@ const formData = ref<PatientFormData>(defaultFormData())
 const formRef = ref()
 
 const formRules = reactive<FormRules>({
-  patientId: [{ required: true, message: '请输入病案号', trigger: 'change' }],
   patientName: [{ required: true, message: '请输入病人姓名', trigger: 'blur' }],
   gender: [{ required: true, message: '请选择性别', trigger: 'change' }],
   phone: [

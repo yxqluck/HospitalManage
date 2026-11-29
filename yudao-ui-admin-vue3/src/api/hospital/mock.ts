@@ -559,9 +559,8 @@ export const getPatientDetail = (patientId: number): PatientDetailVO => {
 }
 
 export const createPatient = (data: PatientVO) => {
-  const patientId = Number(data.patientId)
-  if (!patientId) throw new Error('请输入病案号')
-  if (patients.some((item) => item.patientId === patientId)) throw new Error('病案号已存在')
+  // 病案号由系统自增生成
+  const patientId = nextId(patients, (item) => item.patientId)
   if (!data.patientName) throw new Error('请输入病人姓名')
   if (!data.phone) throw new Error('请输入联系电话')
   patients.push({
