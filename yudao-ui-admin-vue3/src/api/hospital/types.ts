@@ -340,12 +340,12 @@ export interface DoctorWorkloadVO {
 /** 首页 / 统计页概览指标 */
 export interface HospitalOverviewVO {
   inHospitalCount: number
-  patientCount: number
-  doctorCount: number
-  bedTotal: number
+  // patientCount: number
+  // doctorCount: number
+  // bedTotal: number
   bedFree: number
-  bedOccupied: number
-  bedRepair: number
+  // bedOccupied: number
+  // bedRepair: number
   /** 床位使用率，0 ~ 100 */
   bedUsageRate: number
   /** 今日新入院人数 */

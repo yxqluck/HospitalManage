@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.projects.manage.mapper.HospitalStatisticsMapper">
+    <select id="getDoctorWorkload" resultType="com.projects.manage.controller.HospitalStatistics.VO.HospitalDoctorWorkloadVO">
+        <![CDATA[
+        select hd.doc_id , hd.doc_name , hd.title , count(*) as treat_count , count(DISTINCT patient_id) as patient_count
+        from hospital_doctor hd join hospital_record_treat hrt on hd.doc_id = hrt.doc_id
+        where hd.deleted = 0 and hrt.treat_time >= #{beginTime} and hrt.treat_time < #{endTime}
+        group by hd.doc_id
+]]>
+    </select>
+
+    <select id="getBedUsage" resultType="com.projects.manage.controller.HospitalStatistics.VO.HospitalBedUsageVO">
+        select hr.room_id , hr.dept , hr.location , hr.fee ,
+               count(*) as total ,
+               sum(if(hb.bed_status = 0, 1, 0)) as free,
+               sum(if(hb.bed_status = 1, 1, 0)) as occupied,
+               sum(if(hb.bed_status = 2, 1, 0)) as repair
+        from hospital_room hr join hospital_bed hb on hr.room_id = hb.room_id
+        where hb.deleted = 0 and hr.deleted = 0
+        group by hr.room_id
+    </select>
+</mapper>
