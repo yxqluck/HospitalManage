@@ -1,6 +1,7 @@
 package com.projects.manage.controller.HospitalBed;
 
 import com.projects.manage.DTO.HospitalBedPageReq;
+import com.projects.manage.auth.RequirePermission;
 import com.projects.manage.common.PageResult;
 import com.projects.manage.common.Result;
 import com.projects.manage.controller.HospitalBed.VO.HospitalBedVO;
@@ -13,6 +14,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/hospital/bed")
+@RequirePermission("hospital:bed:view")
 public class HospitalBedController {
     @Autowired
     private HospitalBedService hospitalBedService;
@@ -36,6 +38,7 @@ public class HospitalBedController {
     }
 
     @PostMapping("/create")
+    @RequirePermission("hospital:bed:edit")
     public Result<HospitalBedVO> create(@RequestBody HospitalBedVO hospitalBedVO){
         if (hospitalBedService.create(hospitalBedVO) != 1)
             return Result.error(400,"添加失败");
@@ -43,6 +46,7 @@ public class HospitalBedController {
     }
 
     @PutMapping("/update")
+    @RequirePermission("hospital:bed:edit")
     public Result<HospitalBedVO> update(@RequestBody HospitalBedVO hospitalBedVO){
         if (hospitalBedService.update(hospitalBedVO) != 1)
             return Result.error(400,"更新失败");
@@ -50,6 +54,7 @@ public class HospitalBedController {
     }
 
     @DeleteMapping("/delete")
+    @RequirePermission("hospital:bed:edit")
     public Result<HospitalBedVO> delete(@RequestParam("id") Long bedId){
         if (hospitalBedService.delete(bedId) != 1)
             return Result.error(400,"删除失败");
@@ -57,6 +62,7 @@ public class HospitalBedController {
     }
 
     @PutMapping("/update-status")
+    @RequirePermission("hospital:bed:edit")
     public Result<HospitalBedVO> updateStatus(@RequestBody Map<String,Object> map ) {
         Long bedId = Long.valueOf(map.get("id").toString());
         Integer bedStatus = Integer.valueOf(map.get("bedStatus").toString());

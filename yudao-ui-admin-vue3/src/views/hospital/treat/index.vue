@@ -40,7 +40,7 @@
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="openForm('create')">
+        <el-button v-hasPermi="['hospital:treat:edit']" type="primary" plain @click="openForm('create')">
           <Icon icon="ep:plus" class="mr-5px" /> 新增治疗记录
         </el-button>
       </el-form-item>
@@ -62,7 +62,7 @@
       <el-table-column label="治疗方案" align="left" prop="plan" min-width="280" show-overflow-tooltip />
       <el-table-column label="操作" align="center" width="90" fixed="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openForm('update', row.treatId)">编辑</el-button>
+          <el-button v-hasPermi="['hospital:treat:edit']" link type="primary" @click="openForm('update', row.treatId)">编辑</el-button>
         </template>
       </el-table-column>
     </el-table>

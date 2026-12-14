@@ -2,6 +2,7 @@ package com.projects.manage.controller.HospitalPatient;
 
 
 import com.projects.manage.DTO.HospitalPatientPageReq;
+import com.projects.manage.auth.RequirePermission;
 import com.projects.manage.common.PageResult;
 import com.projects.manage.common.Result;
 import com.projects.manage.controller.HospitalPatient.VO.HospitalPatientDetailVO;
@@ -14,6 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/hospital/patient")
+@RequirePermission("hospital:patient:view")
 public class HospitalPatientController {
 
     @Autowired
@@ -40,6 +42,7 @@ public class HospitalPatientController {
     }
 
     @PostMapping("/create")
+    @RequirePermission("hospital:patient:edit")
     public Result<HospitalPatientVO> createPatient(@RequestBody HospitalPatientVO hospitalPatientVO){
         if (hospitalPatientService.createPatient(hospitalPatientVO) != 1)
             return Result.error(400,"添加失败");
@@ -47,6 +50,7 @@ public class HospitalPatientController {
     }
 
     @PutMapping("/update")
+    @RequirePermission("hospital:patient:edit")
     public Result<HospitalPatientVO> updatePatient(@RequestBody HospitalPatientVO hospitalPatientVO){
         if (hospitalPatientService.updatePatient(hospitalPatientVO) != 1)
             return Result.error(400,"更新失败");
@@ -54,6 +58,7 @@ public class HospitalPatientController {
     }
 
     @DeleteMapping("/delete")
+    @RequirePermission("hospital:patient:edit")
     public Result<HospitalPatientVO> deletePatient(@RequestParam("id") Long patientId){
         if (hospitalPatientService.deletePatient(patientId) != 1)
             return Result.error(400,"删除失败");

@@ -65,7 +65,7 @@
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="openAdmission">
+        <el-button v-hasPermi="['hospital:inpatient:admit']" type="primary" plain @click="openAdmission">
           <Icon icon="ep:plus" class="mr-5px" /> 入院登记
         </el-button>
       </el-form-item>
@@ -119,10 +119,10 @@
       <el-table-column label="操作" align="center" width="190" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="handleDetail(row)">详情</el-button>
-          <el-button v-if="!row.outTime" link type="success" @click="openDischarge(row)">
+          <el-button v-hasPermi="['hospital:inpatient:discharge']" v-if="!row.outTime" link type="success" @click="openDischarge(row)">
             出院
           </el-button>
-          <el-button v-if="!row.outTime" link type="warning" @click="openChangeBed(row)">
+          <el-button v-hasPermi="['hospital:inpatient:change-bed']" v-if="!row.outTime" link type="warning" @click="openChangeBed(row)">
             换床
           </el-button>
         </template>

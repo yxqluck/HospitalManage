@@ -55,6 +55,10 @@ interface RouteMetaCustom extends Record<string | number | symbol, unknown> {
   link?: string
   params?: Recordable
   query?: Recordable
+  /** 允许访问的角色，例如 ['ADMIN']，为空表示不限制角色 */
+  roles?: string[]
+  /** 访问该路由需要的权限，拥有任意一个即可 */
+  permissions?: string[]
 }
 
 declare module 'vue-router' {

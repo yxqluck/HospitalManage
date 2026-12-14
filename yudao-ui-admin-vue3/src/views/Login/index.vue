@@ -40,25 +40,19 @@
         </el-button>
       </el-form>
 
-      <div class="login-tip">演示账号：{{ username }} / {{ password }}</div>
+      <div class="login-tip">演示账号：admin / 123456 · doctor / 123456 · nurse / 123456</div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
 import type { FormRules } from 'element-plus'
-import {
-  LOCAL_LOGIN_PASSWORD,
-  LOCAL_LOGIN_USERNAME,
-  useUserStore
-} from '@/store/modules/user'
+import { useUserStore } from '@/store/modules/user'
 import { usePermissionStore } from '@/store/modules/permission'
 
 defineOptions({ name: 'Login' })
 
 const title = import.meta.env.VITE_APP_TITLE || '医院管理系统'
-const username = LOCAL_LOGIN_USERNAME
-const password = LOCAL_LOGIN_PASSWORD
 
 const message = useMessage()
 const router = useRouter()
@@ -67,8 +61,8 @@ const route = useRoute()
 const formRef = ref()
 const loading = ref(false)
 const form = reactive({
-  username,
-  password
+  username: 'admin',
+  password: '123456'
 })
 
 const rules = reactive<FormRules>({
@@ -95,7 +89,10 @@ const handleLogin = async () => {
     message.success('登录成功')
     await router.replace(redirectPath())
   } catch (error) {
-    message.error((error as Error)?.message || '登录失败')
+    // 业务错误（如密码错误）axios 拦截器已经弹过通知，这里只处理 Error 类型的异常，避免重复提示
+    if (error instanceof Error && error.message) {
+      message.error(error.message)
+    }
   } finally {
     loading.value = false
   }

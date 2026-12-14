@@ -2,6 +2,7 @@ package com.projects.manage.controller.HospitalRecordTreat;
 
 
 import com.projects.manage.DTO.HospitalRecordTreatPageReq;
+import com.projects.manage.auth.RequirePermission;
 import com.projects.manage.common.PageResult;
 import com.projects.manage.common.Result;
 import com.projects.manage.controller.HospitalRecordTreat.VO.HospitalRecordTreatVO;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/hospital/record-treat")
+@RequirePermission("hospital:treat:view")
 public class HospitalRecordTreatController {
 
     @Autowired
@@ -27,6 +29,7 @@ public class HospitalRecordTreatController {
     }
 
     @PostMapping("/create")
+    @RequirePermission("hospital:treat:edit")
     public Result<HospitalRecordTreatVO> createTreat(@RequestBody HospitalRecordTreatVO hospitalRecordTreatVO){
         if (hospitalRecordTreatService.createTreat(hospitalRecordTreatVO) != 1)
             return Result.error(400,"添加失败");
@@ -34,6 +37,7 @@ public class HospitalRecordTreatController {
     }
 
     @PutMapping("/update")
+    @RequirePermission("hospital:treat:edit")
     public Result<HospitalRecordTreatVO> updateTreat(@RequestBody HospitalRecordTreatVO hospitalRecordTreatVO){
         if (hospitalRecordTreatService.updateTreat(hospitalRecordTreatVO) != 1)
             return Result.error(400,"更新失败");

@@ -47,7 +47,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
     path: '/hospital',
     component: Layout,
     name: 'Hospital',
-    redirect: '/hospital/room',
+    redirect: '/hospital/statistics',
     meta: {
       title: '医院管理',
       icon: 'ep:first-aid-kit',
@@ -60,7 +60,9 @@ const remainingRouter: AppRouteRecordRaw[] = [
         component: () => import('@/views/hospital/room/index.vue'),
         meta: {
           title: '病房管理',
-          icon: 'ep:office-building'
+          icon: 'ep:office-building',
+          roles: ['ADMIN'],
+          permissions: ['hospital:room:view']
         }
       },
       {
@@ -69,7 +71,9 @@ const remainingRouter: AppRouteRecordRaw[] = [
         component: () => import('@/views/hospital/bed/index.vue'),
         meta: {
           title: '病床管理',
-          icon: 'ep:grid'
+          icon: 'ep:grid',
+          roles: ['ADMIN'],
+          permissions: ['hospital:bed:view']
         }
       },
       {
@@ -78,7 +82,8 @@ const remainingRouter: AppRouteRecordRaw[] = [
         component: () => import('@/views/hospital/patient/index.vue'),
         meta: {
           title: '病人档案',
-          icon: 'ep:user'
+          icon: 'ep:user',
+          permissions: ['hospital:patient:view']
         }
       },
       {
@@ -87,7 +92,9 @@ const remainingRouter: AppRouteRecordRaw[] = [
         component: () => import('@/views/hospital/doctor/index.vue'),
         meta: {
           title: '医生档案',
-          icon: 'ep:avatar'
+          icon: 'ep:avatar',
+          roles: ['ADMIN'],
+          permissions: ['hospital:doctor:view']
         }
       },
       {
@@ -96,7 +103,8 @@ const remainingRouter: AppRouteRecordRaw[] = [
         component: () => import('@/views/hospital/inpatient/index.vue'),
         meta: {
           title: '住院管理',
-          icon: 'ep:notebook'
+          icon: 'ep:notebook',
+          permissions: ['hospital:inpatient:view']
         }
       },
       {
@@ -105,7 +113,8 @@ const remainingRouter: AppRouteRecordRaw[] = [
         component: () => import('@/views/hospital/treat/index.vue'),
         meta: {
           title: '治疗记录',
-          icon: 'ep:document'
+          icon: 'ep:document',
+          permissions: ['hospital:treat:view']
         }
       },
       {
@@ -114,7 +123,8 @@ const remainingRouter: AppRouteRecordRaw[] = [
         component: () => import('@/views/hospital/statistics/index.vue'),
         meta: {
           title: '统计报表',
-          icon: 'ep:data-analysis'
+          icon: 'ep:data-analysis',
+          permissions: ['hospital:statistics:view']
         }
       }
     ]

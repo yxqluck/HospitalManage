@@ -2,6 +2,7 @@ package com.projects.manage.controller.HospitalRecordInh;
 
 
 import com.projects.manage.DTO.HospitalRecordInhPageReq;
+import com.projects.manage.auth.RequirePermission;
 import com.projects.manage.common.PageResult;
 import com.projects.manage.common.Result;
 import com.projects.manage.controller.HospitalRecordInh.VO.HospitalRecordInhDetailVO;
@@ -15,6 +16,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/hospital/record-inh")
+@RequirePermission("hospital:inpatient:view")
 public class HospitalRecordInhController {
 
     @Autowired
@@ -41,6 +43,7 @@ public class HospitalRecordInhController {
     }
 
     @PostMapping("/admission")
+    @RequirePermission("hospital:inpatient:admit")
     public Result<Long> createRecord(@RequestBody HospitalRecordInhVO hospitalRecordInhVO){
         if (hospitalRecordInhService.createRecord(hospitalRecordInhVO) != 1)
             return Result.error(400,"入院登记失败");
@@ -48,6 +51,7 @@ public class HospitalRecordInhController {
     }
 
     @PutMapping("/discharge")
+    @RequirePermission("hospital:inpatient:discharge")
     public Result<HospitalRecordInhVO> dischargeRecord(@RequestBody Map<String,Object> map){
         Long inhId = Long.valueOf(map.get("id").toString());
         String outTime = map.get("outTime") == null ? null : map.get("outTime").toString();
@@ -58,6 +62,7 @@ public class HospitalRecordInhController {
     }
 
     @PutMapping("/change-bed")
+    @RequirePermission("hospital:inpatient:change-bed")
     public Result<HospitalRecordInhVO> changeRecordBed(@RequestBody HospitalRecordInhVO hospitalRecordInhVO){
         if (hospitalRecordInhService.changeRecordBed(hospitalRecordInhVO) != 1)
             return Result.error(400,"换床失败");

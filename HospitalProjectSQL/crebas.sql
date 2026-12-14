@@ -3,6 +3,7 @@
 /* Created on:     2026/11/18 10:54:04                          */
 /*==============================================================*/
 
+drop table if exists hospital_user;
 drop table if exists hospital_bed;
 drop table if exists hospital_doctor;
 drop table if exists hospital_patient;
@@ -111,3 +112,26 @@ alter table hospital_record_treat add constraint FK_judge foreign key (patient_i
 
 alter table hospital_record_treat add constraint FK_treat foreign key (doc_id)
       references hospital_doctor (doc_id) on delete restrict on update restrict;
+
+/*==============================================================*/
+/* Table: hospital_user                                         */
+/*==============================================================*/
+create table hospital_user
+(
+   user_id              BIGINT not null AUTO_INCREMENT COMMENT '用户ID',
+   username             varchar(50) not null COMMENT '登录账号',
+   password             varchar(100) not null COMMENT 'BCrypt 密码哈希，不是明文',
+   nickname             varchar(50) not null COMMENT '显示名称',
+   role                 varchar(20) not null COMMENT '角色：ADMIN / DOCTOR / NURSE',
+   doctor_id            BIGINT COMMENT '关联医生ID，仅医生账号使用',
+   status               tinyint not null default 0 COMMENT '状态：0正常，1禁用',
+   deleted              tinyint not null default 0 COMMENT '逻辑删除：0正常，1已删除',
+   create_time          datetime not null default CURRENT_TIMESTAMP COMMENT '创建时间',
+   update_time          datetime not null default CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+   primary key (user_id),
+   unique key uk_username (username),
+   key idx_doctor_id (doctor_id),
+   key idx_role (role),
+   constraint fk_user_doctor foreign key (doctor_id)
+      references hospital_doctor (doc_id) on delete set null on update restrict
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统登录账号表';

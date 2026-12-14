@@ -3,6 +3,7 @@ package com.projects.manage.controller.HospitalRoom;
 
 import com.projects.manage.DTO.HospitalRoomPageReq;
 import com.projects.manage.common.PageResult;
+import com.projects.manage.auth.RequirePermission;
 import com.projects.manage.common.Result;
 import com.projects.manage.controller.HospitalRoom.VO.HospitalRoomDetailVO;
 import com.projects.manage.controller.HospitalRoom.VO.HospitalRoomVO;
@@ -15,6 +16,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/hospital/room")
+@RequirePermission("hospital:room:view")
 public class HospitalRoomController {
 
     @Autowired
@@ -41,6 +43,7 @@ public class HospitalRoomController {
     }
 
     @PostMapping("/create")
+    @RequirePermission("hospital:room:edit")
     public Result<HospitalRoomVO> createRoom(@RequestBody HospitalRoomVO hospitalRoomVO){
         if (hospitalRoomService.createRoom(hospitalRoomVO) != 1)
             return Result.error(400,"添加失败");
@@ -48,6 +51,7 @@ public class HospitalRoomController {
     }
 
     @PutMapping("/update")
+    @RequirePermission("hospital:room:edit")
     public Result<HospitalRoomVO> updateRoom(@RequestBody HospitalRoomVO hospitalRoomVO){
         if (hospitalRoomService.updateRoom(hospitalRoomVO) != 1)
             return Result.error(400,"更新失败");
@@ -55,6 +59,7 @@ public class HospitalRoomController {
     }
 
     @DeleteMapping("/delete")
+    @RequirePermission("hospital:room:edit")
     public Result<HospitalRoomVO> deleteRoom(@RequestParam("id") Long roomId){
         if (hospitalRoomService.deleteRoom(roomId) != 1)
             return Result.error(400,"删除失败");
@@ -62,6 +67,7 @@ public class HospitalRoomController {
     }
 
     @PutMapping("/update-status")
+    @RequirePermission("hospital:room:edit")
     public Result<HospitalRoomVO> updateStatus(@RequestBody Map<String,Object> map){
         Long roomId = Long.valueOf(map.get("id").toString());
         Integer roomStatus = Integer.valueOf(map.get("status").toString());

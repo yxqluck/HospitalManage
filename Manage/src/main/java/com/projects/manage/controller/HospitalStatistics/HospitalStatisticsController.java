@@ -1,5 +1,6 @@
 package com.projects.manage.controller.HospitalStatistics;
 
+import com.projects.manage.auth.RequirePermission;
 import com.projects.manage.common.Result;
 import com.projects.manage.controller.HospitalStatistics.VO.HospitalBedUsageVO;
 import com.projects.manage.controller.HospitalStatistics.VO.HospitalDoctorWorkloadVO;
@@ -12,6 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/hospital/statistics")
+@RequirePermission("hospital:statistics:view")
 public class HospitalStatisticsController {
 
     @Autowired

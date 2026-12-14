@@ -58,7 +58,7 @@
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="openForm('create')">
+        <el-button v-hasPermi="['hospital:patient:edit']" type="primary" plain @click="openForm('create')">
           <Icon icon="ep:plus" class="mr-5px" /> 建立档案
         </el-button>
       </el-form-item>
@@ -96,8 +96,8 @@
       <el-table-column label="操作" align="center" width="210" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="handleDetail(row)">档案详情</el-button>
-          <el-button link type="primary" @click="openForm('update', row.patientId)">编辑</el-button>
-          <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
+          <el-button v-hasPermi="['hospital:patient:edit']" link type="primary" @click="openForm('update', row.patientId)">编辑</el-button>
+          <el-button v-hasPermi="['hospital:patient:edit']" link type="danger" @click="handleDelete(row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>

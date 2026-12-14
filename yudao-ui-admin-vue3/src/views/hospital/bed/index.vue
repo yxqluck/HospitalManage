@@ -41,7 +41,7 @@
       <el-form-item>
         <el-button @click="handleQuery"><Icon icon="ep:search" class="mr-5px" /> 搜索</el-button>
         <el-button @click="resetQuery"><Icon icon="ep:refresh" class="mr-5px" /> 重置</el-button>
-        <el-button type="primary" plain @click="openForm('create')">
+        <el-button v-hasPermi="['hospital:bed:edit']" type="primary" plain @click="openForm('create')">
           <Icon icon="ep:plus" class="mr-5px" /> 新增病床
         </el-button>
       </el-form-item>
@@ -79,6 +79,7 @@
       <el-table-column label="操作" align="center" width="230" fixed="right">
         <template #default="{ row }">
           <el-button
+            v-hasPermi="['hospital:bed:edit']"
             v-if="row.bedStatus !== BED_STATUS_OCCUPIED"
             link
             type="primary"
@@ -96,6 +97,7 @@
             占用中
           </el-button>
           <el-button
+            v-hasPermi="['hospital:bed:edit']"
             v-else
             link
             :type="row.bedStatus === BED_STATUS_REPAIR ? 'success' : 'warning'"
@@ -103,7 +105,7 @@
           >
             {{ row.bedStatus === BED_STATUS_REPAIR ? '恢复空闲' : '维修停用' }}
           </el-button>
-          <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
+          <el-button v-hasPermi="['hospital:bed:edit']" link type="danger" @click="handleDelete(row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>

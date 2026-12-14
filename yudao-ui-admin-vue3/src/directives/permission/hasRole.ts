@@ -1,13 +1,11 @@
 import type { App } from 'vue'
-import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
+import { useUserStoreWithOut } from '@/store/modules/user'
 
 export function hasRole(app: App<Element>) {
   app.directive('hasRole', (el, binding) => {
-    const { wsCache } = useCache()
     const { value } = binding
     const super_admin = 'super_admin'
-    const userInfo = wsCache.get(CACHE_KEY.USER)
-    const roles = userInfo?.roles || []
+    const roles = useUserStoreWithOut().roles || []
 
     if (value && value instanceof Array && value.length > 0) {
       const roleFlag = value

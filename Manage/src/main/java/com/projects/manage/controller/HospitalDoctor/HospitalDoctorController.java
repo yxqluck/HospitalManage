@@ -2,6 +2,7 @@ package com.projects.manage.controller.HospitalDoctor;
 
 
 import com.projects.manage.DTO.HospitalDoctorPageReq;
+import com.projects.manage.auth.RequirePermission;
 import com.projects.manage.common.PageResult;
 import com.projects.manage.common.Result;
 import com.projects.manage.controller.HospitalDoctor.VO.HospitalDoctorDetailVO;
@@ -15,6 +16,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/hospital/doctor")
+@RequirePermission("hospital:doctor:view")
 public class HospitalDoctorController {
 
     @Autowired
@@ -41,6 +43,7 @@ public class HospitalDoctorController {
     }
 
     @PostMapping("/create")
+    @RequirePermission("hospital:doctor:edit")
     public Result<HospitalDoctorVO> createDoctor(@RequestBody HospitalDoctorVO hospitalDoctorVO){
         if (hospitalDoctorService.createDoctor(hospitalDoctorVO) != 1)
             return Result.error(400,"添加失败");
@@ -48,6 +51,7 @@ public class HospitalDoctorController {
     }
 
     @PutMapping("/update")
+    @RequirePermission("hospital:doctor:edit")
     public Result<HospitalDoctorVO> updateDoctor(@RequestBody HospitalDoctorVO hospitalDoctorVO){
         if (hospitalDoctorService.updateDoctor(hospitalDoctorVO) != 1)
             return Result.error(400,"更新失败");
@@ -55,6 +59,7 @@ public class HospitalDoctorController {
     }
 
     @DeleteMapping("/delete")
+    @RequirePermission("hospital:doctor:edit")
     public Result<HospitalDoctorVO> deleteDoctor(@RequestParam("id") Long docId){
         if (hospitalDoctorService.deleteDoctor(docId) != 1)
             return Result.error(400,"删除失败");
@@ -62,6 +67,7 @@ public class HospitalDoctorController {
     }
 
     @PutMapping("/update-status")
+    @RequirePermission("hospital:doctor:edit")
     public Result<HospitalDoctorVO> updateStatus(@RequestBody Map<String,Object> map){
         Long docId = Long.valueOf(map.get("id").toString());
         Integer docStatus = Integer.valueOf(map.get("status").toString());

@@ -1,5 +1,4 @@
-import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
-import { hasPermission } from '@/directives/permission/hasPermi'
+import { useUserStoreWithOut } from '@/store/modules/user'
 
 /**
  * 字符权限校验
@@ -7,7 +6,8 @@ import { hasPermission } from '@/directives/permission/hasPermi'
  * @returns {Boolean}
  */
 export function checkPermi(permission: string[]) {
-  return hasPermission(permission)
+  const permissions = useUserStoreWithOut().permissions
+  return permissions.has('*:*:*') || permission.some((item) => permissions.has(item))
 }
 
 /**
@@ -17,11 +17,9 @@ export function checkPermi(permission: string[]) {
  */
 export function checkRole(value: string[]) {
   if (value && value instanceof Array && value.length > 0) {
-    const { wsCache } = useCache()
     const permissionRoles = value
     const super_admin = 'super_admin'
-    const userInfo = wsCache.get(CACHE_KEY.USER)
-    const roles = userInfo?.roles || []
+    const roles = useUserStoreWithOut().roles || []
     const hasRole = roles.some((role: string) => {
       return super_admin === role || permissionRoles.includes(role)
     })

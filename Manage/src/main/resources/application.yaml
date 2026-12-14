@@ -15,3 +15,9 @@ mybatis:
 
 server:
   port: 8080
+
+auth:
+  jwt:
+    # 生产环境请改为环境变量注入，长度至少 32 个字符
+    secret: "hospital-manage-jwt-secret-please-change-2026"
+    expire-hours: 24

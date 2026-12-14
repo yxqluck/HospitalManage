@@ -5,13 +5,8 @@ import { resetRouter } from '@/router'
 import { usePermissionStoreWithOut } from './permission'
 // 与 tagsView 互相引用：双方只在 action 运行时取对方 store，模块加载阶段不访问，循环引用安全
 import { useTagsViewStoreWithOut } from './tagsView'
-
-/** 本地登录账号（如需修改，改这里即可；后续接入后端鉴权时替换 login 方法） */
-export const LOCAL_LOGIN_USERNAME = 'admin'
-export const LOCAL_LOGIN_PASSWORD = '123456'
-
-/** 本地演示用的 token，仅用于标记“已登录”，不会发给业务后端校验 */
-const LOCAL_TOKEN = 'hospital-local-token'
+import * as AuthApi from '@/api/auth'
+import { CACHE_KEY, deleteUserCache, useCache } from '@/hooks/web/useCache'
 
 interface UserVO {
   id: number
@@ -27,31 +22,26 @@ interface UserInfoVO {
   user: UserVO
 }
 
-const defaultUser = (): UserVO => ({
-  id: 1,
+const emptyUser = (): UserVO => ({
+  id: 0,
   avatar: '',
-  nickname: '管理员',
+  nickname: '',
   deptId: 0
 })
 
 /**
  * 用户状态
  *
- * 本项目去掉了 yudao 的登录接口与权限体系，采用本地账号登录：
- * - 账号密码正确后写入本地 token 与用户信息；
- * - 刷新页面时根据 token 恢复默认用户，不会请求后端。
+ * 登录、用户信息都来自后端 /hospital/auth 接口：
+ * - 登录成功只保存 accessToken；
+ * - 刷新页面后根据 token 调 get-info 恢复用户、角色、权限。
  */
 export const useUserStore = defineStore('admin-user', {
   state: (): UserInfoVO => ({
     permissions: new Set<string>(),
     roles: [],
     isSetUser: false,
-    user: {
-      id: 0,
-      avatar: '',
-      nickname: '',
-      deptId: 0
-    }
+    user: emptyUser()
   }),
   getters: {
     getPermissions(): Set<string> {
@@ -68,38 +58,47 @@ export const useUserStore = defineStore('admin-user', {
     }
   },
   actions: {
-    /** 本地登录 */
+    /** 登录：拿 token 后再拉取用户信息 */
     async login(username: string, password: string) {
-      if (username.trim() !== LOCAL_LOGIN_USERNAME || password !== LOCAL_LOGIN_PASSWORD) {
-        throw new Error('账号或密码错误')
-      }
-      setToken(LOCAL_TOKEN)
-      this.user = defaultUser()
-      this.roles = ['admin']
-      this.permissions = new Set(['*:*:*'])
-      this.isSetUser = true
+      const data = await AuthApi.login({ username: username.trim(), password })
+      setToken(data.accessToken)
+      await this.getInfo()
     },
-    /** 刷新页面后恢复用户信息（不再请求后端） */
+    /** 刷新页面或登录后恢复用户信息 */
     async getInfo() {
       if (!getAccessToken()) {
         this.resetState()
         return
       }
-      if (!this.isSetUser) {
-        this.user = defaultUser()
-        this.roles = ['admin']
-        this.permissions = new Set(['*:*:*'])
-        this.isSetUser = true
+      const data = await AuthApi.getInfo()
+      this.user = {
+        id: data.user.id,
+        avatar: data.user.avatar || '',
+        nickname: data.user.nickname,
+        deptId: data.user.deptId || 0
       }
+      this.roles = data.roles || []
+      this.permissions = new Set(data.permissions || [])
+      this.isSetUser = true
+
+      // hasRole / checkRole 等旧代码仍会从缓存读取角色，这里同步写一份，避免两套数据不一致
+      const { wsCache } = useCache()
+      wsCache.set(CACHE_KEY.USER, { user: this.user, roles: this.roles })
     },
     /** 退出登录 */
     async loginOut() {
+      try {
+        await AuthApi.logout()
+      } catch {
+        // token 过期时退出接口也可能失败，忽略即可
+      }
       this.clearSession()
     },
     /** 清理本地会话 */
     clearSession() {
       removeToken()
       this.resetState()
+      deleteUserCache()
       useTagsViewStoreWithOut().delAllViews()
       usePermissionStoreWithOut().$reset()
       resetRouter()
@@ -108,12 +107,7 @@ export const useUserStore = defineStore('admin-user', {
       this.permissions = new Set<string>()
       this.roles = []
       this.isSetUser = false
-      this.user = {
-        id: 0,
-        avatar: '',
-        nickname: '',
-        deptId: 0
-      }
+      this.user = emptyUser()
     }
   }
 })
