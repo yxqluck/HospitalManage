@@ -83,6 +83,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         meta: {
           title: '病人档案',
           icon: 'ep:user',
+          roles: ['ADMIN', 'DOCTOR', 'NURSE'],
           permissions: ['hospital:patient:view']
         }
       },
@@ -104,6 +105,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         meta: {
           title: '住院管理',
           icon: 'ep:notebook',
+          roles: ['ADMIN', 'DOCTOR', 'NURSE'],
           permissions: ['hospital:inpatient:view']
         }
       },
@@ -114,6 +116,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         meta: {
           title: '治疗记录',
           icon: 'ep:document',
+          roles: ['ADMIN', 'DOCTOR'],
           permissions: ['hospital:treat:view']
         }
       },
@@ -124,6 +127,7 @@ const remainingRouter: AppRouteRecordRaw[] = [
         meta: {
           title: '统计报表',
           icon: 'ep:data-analysis',
+          roles: ['ADMIN'],
           permissions: ['hospital:statistics:view']
         }
       }

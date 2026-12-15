@@ -13,6 +13,7 @@ public final class RolePermissions {
 
     public static final String ALL_PERMISSION = "*:*:*";
 
+    // 医生可见菜单：病人档案、住院管理、治疗记录
     private static final Set<String> DOCTOR_PERMISSIONS = Set.of(
             "hospital:room:view",
             "hospital:bed:view",
@@ -20,22 +21,19 @@ public final class RolePermissions {
             "hospital:doctor:view",
             "hospital:inpatient:view",
             "hospital:treat:view",
-            "hospital:treat:edit",
-            "hospital:statistics:view"
+            "hospital:treat:edit"
     );
 
+    // 护士可见菜单：病人档案、住院管理
     private static final Set<String> NURSE_PERMISSIONS = Set.of(
             "hospital:room:view",
             "hospital:bed:view",
             "hospital:patient:view",
             "hospital:patient:edit",
-            "hospital:doctor:view",
             "hospital:inpatient:view",
             "hospital:inpatient:admit",
             "hospital:inpatient:discharge",
-            "hospital:inpatient:change-bed",
-            "hospital:treat:view",
-            "hospital:statistics:view"
+            "hospital:inpatient:change-bed"
     );
 
     private static final Map<String, Set<String>> ROLE_PERMISSIONS = Map.of(
